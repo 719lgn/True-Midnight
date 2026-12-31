@@ -4,6 +4,7 @@ const ctx = canvas.getContext('2d');
 // Camera & App State
 let mode = 'follow'; // Starts locked onto the moving Midnight meridian
 let selectedTZIndex = 14; // Default UTC
+let includeActiveDst = true; // Default to including active DST polygons/offsets
 let zoomLevel = window.innerWidth <= 760 ? 2.4 : window.innerWidth <= 1200 ? 1.8 : 1.5;
 let centerLon = 0;
 let centerLat = 15;
@@ -80,6 +81,22 @@ function getFeatureDstKind(feature, zoneOffset) {
   return null;
 }
 
+function updateDstToggleButton() {
+  const button = document.getElementById('dst-toggle');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(includeActiveDst));
+  const label = includeActiveDst
+    ? 'Active DST polygons included by default (click to exclude)'
+    : 'Active DST polygons excluded (click to include)';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
+function toggleActiveDst() {
+  includeActiveDst = !includeActiveDst;
+  updateDstToggleButton();
+}
+
 // Helper to inject external JS libraries cleanly
 function loadScript(url) {
   return new Promise((resolve, reject) => {
@@ -94,6 +111,7 @@ function loadScript(url) {
 // Bootstrap D3, TopoJSON, and Open-Source Map Data
 async function init() {
   const banner = document.getElementById('loading-banner');
+  updateDstToggleButton();
 
   try {
     banner.innerText = "Loading D3 & TopoJSON libraries...";
@@ -476,7 +494,14 @@ function finishPointer(e) {
         const hitFeature = tzPolygons.find(f => d3.geoContains(f, [normLon, rawCoords[1]]));
         if (hitFeature && typeof hitFeature.properties.zone === 'number') {
           const polygonOffset = hitFeature.properties.zone;
-          const clickedOffset = POLYGON_UTC_OFFSET_OVERRIDES[polygonOffset] ?? polygonOffset;
+          const baseOffset = POLYGON_UTC_OFFSET_OVERRIDES[polygonOffset] ?? polygonOffset;
+          const props = hitFeature.properties || {};
+          const dstOffset = typeof props.dst === 'number'
+            ? props.dst
+            : (typeof props.dst_offset === 'number' ? props.dst_offset : null);
+          const clickedOffset = includeActiveDst && dstOffset !== null && Number.isFinite(dstOffset)
+            ? dstOffset
+            : baseOffset;
           const foundIdx = TIME_ZONES.findIndex(tz => Math.abs(tz.offset - clickedOffset) < 0.05);
           if (foundIdx !== -1) selectedTZIndex = foundIdx;
         }
@@ -1061,6 +1086,7 @@ function draw() {
       const dayDelta = getDayDelta(currentDate, localTime);
       const isSelected = Math.abs(zoneOffset - selectedOffset) < 0.05;
       const dstKind = getFeatureDstKind(feature, zoneOffset);
+      const showDstOverlay = dstKind && (includeActiveDst || dstKind !== 'extraneous');
 
       ctx.beginPath();
       path(feature);
@@ -1074,7 +1100,7 @@ function draw() {
       }
       ctx.fill();
 
-      if (dstKind && !isSelected) {
+      if (showDstOverlay && !isSelected) {
         if (dstUnhighlightedFill) {
           ctx.fillStyle = dstUnhighlightedFill;
           ctx.fill();
@@ -1106,7 +1132,7 @@ function draw() {
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      if (selectedDstKind === 'extraneous') {
+      if (includeActiveDst && selectedDstKind === 'extraneous') {
         if (dstExtraneousFill) {
           ctx.fillStyle = dstExtraneousFill;
           ctx.fill();
