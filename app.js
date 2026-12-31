@@ -619,9 +619,8 @@ function draw() {
 
   // 3. Real-World Time Zone Regions (3 Colors + Clean Borders + Selected Highlight)
   const selectedOffset = TIME_ZONES[selectedTZIndex].offset;
+  const selectedFeatures = [];
   if (tzPolygons.length > 0) {
-    const selectedFeatures = [];
-
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineWidth = 0.7;
@@ -718,6 +717,26 @@ function draw() {
     ctx.beginPath();
     path(bordersGeoJSON);
     ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    path(landGeoJSON);
+    ctx.clip();
+    selectedFeatures.forEach(feature => {
+      ctx.beginPath();
+      path(feature);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    selectedFeatures.forEach(feature => {
+      ctx.beginPath();
+      path(feature);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
     ctx.restore();
   }
 
@@ -817,7 +836,7 @@ function draw() {
   // 8. Cities & Westward Midnight Crossing Detection
   let closestCity = null;
   let minHoursToMidnight = 25;
-  const visibleCityLabels = [];
+  const cityLabelCandidates = [];
   CITIES.forEach(city => {
     const xy = projection([city.lon, city.lat]);
     const degWest = (sun.midnightLon - city.lon + 360) % 360;
@@ -837,18 +856,42 @@ function draw() {
     ctx.fill();
 
     const isVisible = xy[0] >= 0 && xy[0] <= w && xy[1] >= 0 && xy[1] <= h;
-    const hasNearbyLabel = visibleCityLabels.some(label =>
-      Math.abs(label[0] - xy[0]) < 86 && Math.abs(label[1] - xy[1]) < 18
-    );
-    if (isCrossing || (zoomLevel >= 4 && isVisible && !hasNearbyLabel)) {
-      visibleCityLabels.push([xy[0], xy[1]]);
-      ctx.font = isCrossing ? 'bold 12px sans-serif' : '10px sans-serif';
-      ctx.fillText(
-        isCrossing ? `★ ${city.name} (MIDNIGHT!)` : city.name,
-        xy[0] + 6,
-        xy[1] + 3
-      );
+    if (isCrossing || (zoomLevel >= 4 && isVisible)) {
+      cityLabelCandidates.push({
+        city,
+        xy,
+        isCrossing,
+        midnightDistance: Math.min(degWest, 360 - degWest)
+      });
     }
+  });
+
+  cityLabelCandidates.sort((a, b) => {
+    if (a.isCrossing !== b.isCrossing) return a.isCrossing ? -1 : 1;
+    return a.isCrossing ? a.midnightDistance - b.midnightDistance : 0;
+  });
+
+  const visibleCityLabels = [];
+  cityLabelCandidates.forEach(({ city, xy, isCrossing }) => {
+    const fontSize = isCrossing ? 12 : 10;
+    const label = isCrossing ? `★ ${city.name} (MIDNIGHT!)` : city.name;
+    ctx.font = isCrossing ? 'bold 12px sans-serif' : '10px sans-serif';
+    const width = ctx.measureText(label).width;
+    const bounds = {
+      left: xy[0] + 3,
+      right: xy[0] + 9 + width,
+      top: xy[1] + 3 - fontSize - 2,
+      bottom: xy[1] + 3 + fontSize * 0.25 + 2
+    };
+    const overlaps = visibleCityLabels.some(other =>
+      bounds.left < other.right && bounds.right > other.left &&
+      bounds.top < other.bottom && bounds.bottom > other.top
+    );
+    if (overlaps) return;
+
+    visibleCityLabels.push(bounds);
+    ctx.fillStyle = isCrossing ? '#38bdf8' : '#cbd5e1';
+    ctx.fillText(label, xy[0] + 6, xy[1] + 3);
   });
 
   if (closestCity) {
