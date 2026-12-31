@@ -489,6 +489,78 @@ function toggleMode() {
   setMode(mode === 'follow' ? 'roam' : 'follow');
 }
 
+let lofiContext = null;
+let lofiGain = null;
+let lofiTimer = null;
+let lofiPlaying = false;
+let lofiBeat = 0;
+
+function playLofiTone(frequency, startTime, duration, volume) {
+  if (!lofiContext || !lofiGain) return;
+  const oscillator = lofiContext.createOscillator();
+  const envelope = lofiContext.createGain();
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(frequency, startTime);
+  envelope.gain.setValueAtTime(0.0001, startTime);
+  envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+  oscillator.connect(envelope);
+  envelope.connect(lofiGain);
+  oscillator.start(startTime);
+  oscillator.stop(startTime + duration + 0.05);
+}
+
+function scheduleLofiBeat() {
+  if (!lofiContext || !lofiPlaying) return;
+  const now = lofiContext.currentTime;
+  const chords = [
+    [110, 130.81, 164.81, 196],
+    [98, 123.47, 146.83, 196],
+    [87.31, 130.81, 174.61, 207.65],
+    [98, 146.83, 196, 233.08]
+  ];
+  const chord = chords[Math.floor(lofiBeat / 8) % chords.length];
+  const bass = chord[0] / 2;
+  playLofiTone(bass, now, 0.7, 0.09);
+  if (lofiBeat % 2 === 0) {
+    chord.slice(1).forEach((frequency, index) => {
+      playLofiTone(frequency, now + index * 0.015, 1.25, 0.018);
+    });
+  }
+  lofiBeat = (lofiBeat + 1) % 32;
+}
+
+async function toggleLofiMusic() {
+  const button = document.getElementById('music-toggle');
+  if (!lofiContext) {
+    lofiContext = new (window.AudioContext || window.webkitAudioContext)();
+    lofiGain = lofiContext.createGain();
+    const filter = lofiContext.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1600;
+    lofiGain.gain.value = 0.5;
+    lofiGain.connect(filter);
+    filter.connect(lofiContext.destination);
+  }
+
+  if (lofiPlaying) {
+    lofiPlaying = false;
+    clearInterval(lofiTimer);
+    lofiTimer = null;
+    await lofiContext.suspend();
+  } else {
+    await lofiContext.resume();
+    lofiPlaying = true;
+    scheduleLofiBeat();
+    lofiTimer = setInterval(scheduleLofiBeat, 500);
+  }
+
+  button.setAttribute('aria-pressed', String(lofiPlaying));
+  button.setAttribute('aria-label', lofiPlaying ? 'Pause lo-fi music' : 'Play lo-fi music');
+  button.title = lofiPlaying ? 'Pause lo-fi music' : 'Play lo-fi music';
+  button.classList.toggle('is-playing', lofiPlaying);
+}
+
 function changeTZ(dir) {
   selectedTZIndex = (selectedTZIndex + dir + TIME_ZONES.length) % TIME_ZONES.length;
 }
@@ -863,11 +935,26 @@ function draw() {
   const sunXY = projection([sun.noonLon, sun.declination]);
   if (sunXY) {
     ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(sunXY[0], sunXY[1], 5.5, 0, Math.PI * 2);
-    ctx.fill();
     ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('☀ NOON', sunXY[0] + 8, sunXY[1] + 4);
+    const labelWidth = ctx.measureText('☀ NOON').width;
+
+    const noonCopies = [sunXY[0]];
+    [-w, w].forEach(offset => {
+      const wrappedX = sunXY[0] + offset;
+      if (wrappedX >= 0 && wrappedX <= w) noonCopies.push(wrappedX);
+    });
+
+    noonCopies.forEach(x => {
+      ctx.beginPath();
+      ctx.arc(x, sunXY[1], 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (mode === 'follow') {
+        ctx.fillText('☀ NOON', x - labelWidth - 8, sunXY[1] + 4);
+      } else {
+        ctx.fillText('☀ NOON', x + 8, sunXY[1] + 4);
+      }
+    });
   }
 
   // 7. Solar Midnight Meridian
