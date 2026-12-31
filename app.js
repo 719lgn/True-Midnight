@@ -489,19 +489,196 @@ function toggleMode() {
   setMode(mode === 'follow' ? 'roam' : 'follow');
 }
 
-function toggleMode() {
-  setMode(mode === 'follow' ? 'roam' : 'follow');
-}
-
 const OPEN_LOFI_TRACKS = [
-  // Replace with the actual Open Lo-Fi MP3 paths inside your repo
-  'assets/lofi/track-1.mp3',
-  'assets/lofi/track-2.mp3'
+  'openlofi/2-am-debug-loop.mp3',
+  'openlofi/brushstrokes-and-rain.mp3',
+  'openlofi/butter-and-windowlight.mp3',
+  'openlofi/chapter-by-lamplight.mp3',
+  'openlofi/coffee-ring-notebook.mp3',
+  'openlofi/continue-screen-dreams.mp3',
+  'openlofi/cursor-after-midnight.mp3',
+  'openlofi/dog-eared-pages.mp3',
+  'openlofi/dust-in-the-curtains.mp3',
+  'openlofi/exhale-the-morning.mp3',
+  'openlofi/faded-corners-of-the-page.mp3',
+  'openlofi/first-coffee-thoughts.mp3',
+  'openlofi/graphite-mornings.mp3',
+  'openlofi/graphite-in-the-quiet.mp3',
+  'openlofi/hour-between-clicks.mp3',
+  'openlofi/kettle-before-work.mp3',
+  'openlofi/margin-notes-at-dusk.mp3',
+  'openlofi/mat-and-morning-light.mp3',
+  'openlofi/morning-pages.mp3',
+  'openlofi/morning-in-the-hiss.mp3',
+  'openlofi/pancakes-in-the-sun.mp3',
+  'openlofi/penciled-sunbeams.mp3',
+  'openlofi/pixel-quest-save-point.mp3',
+  'openlofi/quiet-lungs-quiet-light.mp3',
+  'openlofi/stacks-of-quiet-hours.mp3',
+  'openlofi/sunday-light-through-lace.mp3',
+  'openlofi/sunrise-stretch-flow.mp3',
+  'openlofi/terminal-rain.mp3',
+  'openlofi/watercolors-by-the-window.mp3',
+  'openlofi/a-taste-of-spring.mp3',
+  'openlofi/after-school-rain.mp3',
+  'openlofi/amber-sidewalks.mp3',
+  'openlofi/amber-windowpane.mp3',
+  'openlofi/autumn-on-the-window-glass.mp3',
+  'openlofi/bloom-between-showers.mp3',
+  'openlofi/blossoms-on-the-pavement.mp3',
+  'openlofi/embers-after-midnight.mp3',
+  'openlofi/fallen-leaves-loop.mp3',
+  'openlofi/fieldnotes-at-dawn.mp3',
+  'openlofi/fireplace-loop.mp3',
+  'openlofi/hammock-in-the-shade.mp3',
+  'openlofi/lemonade-film-grain.mp3',
+  'openlofi/mist-over-green-fields.mp3',
+  'openlofi/moon-over-red-dunes.mp3',
+  'openlofi/palm-breeze-nap.mp3',
+  'openlofi/petals-after-rain.mp3',
+  'openlofi/petals-in-the-breeze.mp3',
+  'openlofi/picnic-polaroids.mp3',
+  'openlofi/sidewalk-puddles.mp3',
+  'openlofi/snow-on-the-needle.mp3',
+  'openlofi/spring-garden-loops.mp3',
+  'openlofi/starlight-in-the-sand.mp3',
+  'openlofi/storm-over-side-streets.mp3',
+  'openlofi/thunder-in-the-dust.mp3',
+  'openlofi/tide-stained-polaroids.mp3',
+  'openlofi/winter-turntable.mp3',
+  'openlofi/almost-floating.mp3',
+  'openlofi/aurora-on-mute.mp3',
+  'openlofi/blue-below-the-surface.mp3',
+  'openlofi/cathedral-hiss.mp3',
+  'openlofi/deep-space-loop.mp3',
+  'openlofi/drifting-through-fog.mp3',
+  'openlofi/first-light-on-the-ridge.mp3',
+  'openlofi/ghosts-on-the-hillside.mp3',
+  'openlofi/glasshouse-ghosts.mp3',
+  'openlofi/green-after-midnight.mp3',
+  'openlofi/misty-mountain-sunrise.mp3',
+  'openlofi/moonlit-moss.mp3',
+  'openlofi/orbiting-in-silence.mp3',
+  'openlofi/polar-afterglow.mp3',
+  'openlofi/satellite-lullaby.mp3',
+  'openlofi/sea-glass-evening.mp3',
+  'openlofi/soft-weightless-hours.mp3',
+  'openlofi/stained-glass-static.mp3',
+  'openlofi/tide-pools-at-twilight.mp3',
+  'openlofi/underwater-dreamscape.mp3',
+  'openlofi/warm-constellations.mp3',
+  'openlofi/3am-sink-light.mp3',
+  'openlofi/barefoot-in-the-kitchen.mp3',
+  'openlofi/candle-wax-heart.mp3',
+  'openlofi/envelope-on-the-bed.mp3',
+  'openlofi/golden-afternoon-groove.mp3',
+  'openlofi/honey-on-the-speakers.mp3',
+  'openlofi/kitchen-after-the-party.mp3',
+  'openlofi/lazy-love-letter-afternoon.mp3',
+  'openlofi/midnight-notes-on-the-floor.mp3',
+  'openlofi/midnight-table-talk.mp3',
+  'openlofi/old-photos-new-heart.mp3',
+  'openlofi/polaroids-in-a-shoebox.mp3',
+  'openlofi/porcelain-heartbeat.mp3',
+  'openlofi/rain-on-your-hoodie.mp3',
+  'openlofi/record-player-embrace.mp3',
+  'openlofi/rooftop-slow-jam.mp3',
+  'openlofi/scattered-sheet-music.mp3',
+  'openlofi/skyline-and-satin.mp3',
+  'openlofi/slow-dance-in-the-living-room.mp3',
+  'openlofi/slow-dancing-by-the-stove.mp3',
+  'openlofi/velvet-candle-smoke.mp3',
+  'openlofi/3-am-echoes.mp3',
+  'openlofi/antenna-after-midnight.mp3',
+  'openlofi/blinds-and-headlights.mp3',
+  'openlofi/electric-puddles.mp3',
+  'openlofi/elevator-to-the-moon.mp3',
+  'openlofi/empty-street-static.mp3',
+  'openlofi/half-empty-coupe.mp3',
+  'openlofi/headlights-on-the-divider.mp3',
+  'openlofi/high-rise-haze.mp3',
+  'openlofi/last-call-at-table-nine.mp3',
+  'openlofi/last-train-home.mp3',
+  'openlofi/midnight-window-glow.mp3',
+  'openlofi/midnight-on-my-mind.mp3',
+  'openlofi/platform-after-rain.mp3',
+  'openlofi/rain-off-the-neon-signs.mp3',
+  'openlofi/rooftop-static-dreams.mp3',
+  'openlofi/streetlights-in-the-rearview.mp3',
+  'openlofi/warm-mile-markers.mp3',
+  'openlofi/basement-groove-86.mp3',
+  'openlofi/block-party-slow-jam.mp3',
+  'openlofi/burnt-sunset-groove.mp3',
+  'openlofi/cassette-basement-bounce.mp3',
+  'openlofi/dust-on-the-needle.mp3',
+  'openlofi/dusty-jukebox-heart.mp3',
+  'openlofi/grandmas-kitchen-on-sunday.mp3',
+  'openlofi/mirrorball-slow-roll.mp3',
+  'openlofi/motel-soul-radio.mp3',
+  'openlofi/neon-on-the-diner-floor.mp3',
+  'openlofi/peach-cobbler-static.mp3',
+  'openlofi/roller-rink-reverie.mp3',
+  'openlofi/smoke-in-the-orange-sky.mp3',
+  'openlofi/summer-curbside-glow.mp3',
+  'openlofi/ashes-in-the-coffee-cup.mp3',
+  'openlofi/breezy-afternoon-terrace.mp3',
+  'openlofi/candlelit-at-70-bpm.mp3',
+  'openlofi/dust-and-hardcovers.mp3',
+  'openlofi/harbor-before-words.mp3',
+  'openlofi/last-call-in-c-minor.mp3',
+  'openlofi/linen-and-limoncello.mp3',
+  'openlofi/midnight-amber-room.mp3',
+  'openlofi/rain-on-the-boulevard.mp3',
+  'openlofi/saxophone-in-the-rain.mp3',
+  'openlofi/stacks-of-quiet-books.mp3',
+  'openlofi/velvet-cigarette-haze.mp3',
+  'openlofi/dusk-between-stoops.mp3',
+  'openlofi/dust-on-the-morning-keys.mp3',
+  'openlofi/glow-on-the-overpass.mp3',
+  'openlofi/porchlight-golden-hour.mp3',
+  'openlofi/sidewalk-slow-jam.mp3',
+  'openlofi/soft-gold-sky.mp3',
+  'openlofi/sunset-offbeat.mp3',
+  'openlofi/window-seat-daydream.mp3',
+  'openlofi/bamboo-shadow-waltz.mp3',
+  'openlofi/bells-before-sunrise.mp3',
+  'openlofi/lanterns-in-slow-motion.mp3',
+  'openlofi/misty-steam-quiet-dreams.mp3',
+  'openlofi/moon-through-bamboo.mp3',
+  'openlofi/paper-lantern-rain.mp3',
+  'openlofi/teacup-morning-fog.mp3',
+  'openlofi/temple-at-dawn.mp3',
+  'openlofi/cafe-da-tarde.mp3',
+  'openlofi/cassette-pastel-nights.mp3',
+  'openlofi/dusk-on-red-earth.mp3',
+  'openlofi/end-scene-glow.mp3',
+  'openlofi/midnight-steam-and-mango-skin.mp3',
+  'openlofi/quiet-credits.mp3',
+  'openlofi/savanna-slow-glow.mp3',
+  'openlofi/vhs-heartbeat.mp3'
 ];
 
 let lofiAudio = null;
-let lofiTrackIndex = 0;
+let lofiTrackIndex = -1;
 let lofiPlaying = false;
+
+function pickRandomLofiIndex() {
+  if (OPEN_LOFI_TRACKS.length === 0) return -1;
+  if (OPEN_LOFI_TRACKS.length === 1) return 0;
+
+  let nextIndex = Math.floor(Math.random() * OPEN_LOFI_TRACKS.length);
+  if (nextIndex === lofiTrackIndex) {
+    nextIndex = (nextIndex + 1) % OPEN_LOFI_TRACKS.length;
+  }
+  return nextIndex;
+}
+
+function setLofiTrack(index) {
+  if (!lofiAudio || index < 0 || index >= OPEN_LOFI_TRACKS.length) return;
+  lofiTrackIndex = index;
+  lofiAudio.src = OPEN_LOFI_TRACKS[lofiTrackIndex];
+  lofiAudio.load();
+}
 
 function updateMusicButton() {
   const button = document.getElementById('music-toggle');
@@ -518,7 +695,7 @@ function initLofiPlayer() {
   lofiAudio = new Audio();
   lofiAudio.preload = 'none';
   lofiAudio.volume = 0.5;
-  lofiAudio.src = OPEN_LOFI_TRACKS[lofiTrackIndex];
+  setLofiTrack(pickRandomLofiIndex());
 
   lofiAudio.addEventListener('play', () => {
     lofiPlaying = true;
@@ -574,9 +751,7 @@ async function nextLofiTrack() {
   if (!lofiAudio || OPEN_LOFI_TRACKS.length === 0) return;
 
   const shouldPlay = lofiPlaying || lofiAudio.ended;
-  lofiTrackIndex = (lofiTrackIndex + 1) % OPEN_LOFI_TRACKS.length;
-  lofiAudio.src = OPEN_LOFI_TRACKS[lofiTrackIndex];
-  lofiAudio.load();
+  setLofiTrack(pickRandomLofiIndex());
 
   if (shouldPlay) {
     try {
@@ -594,7 +769,6 @@ async function nextLofiTrack() {
 function changeTZ(dir) {
   selectedTZIndex = (selectedTZIndex + dir + TIME_ZONES.length) % TIME_ZONES.length;
 }
-// Compare calendar day of localTime vs UTC (-1 = Yesterday, 0 = Today, +1 = Tomorrow)
 function getDayDelta(utcDate, localDate) {
   const utcDayStart = Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate());
   const localDayStart = Date.UTC(localDate.getUTCFullYear(), localDate.getUTCMonth(), localDate.getUTCDate());
