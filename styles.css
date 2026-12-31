@@ -299,6 +299,11 @@ canvas {
   display: none;
 }
 
+#dst-toggle[aria-pressed="false"] {
+  opacity: 0.6;
+  color: #94a3b8;
+}
+
 #event-greeting {
   position: absolute;
   top: 18px;
