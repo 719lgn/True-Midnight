@@ -20,6 +20,39 @@ let bordersGeoJSON = null;
 let tzPolygons = [];
 let derivedIDL = null;
 
+function createDstDashedPattern() {
+  const tile = document.createElement('canvas');
+  tile.width = 12;
+  tile.height = 12;
+  const tctx = tile.getContext('2d');
+  tctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+  tctx.lineWidth = 1.8;
+  tctx.setLineDash([4, 3]);
+  tctx.beginPath();
+  tctx.moveTo(-2, 14);
+  tctx.lineTo(14, -2);
+  tctx.moveTo(-2, 2);
+  tctx.lineTo(2, -2);
+  tctx.moveTo(10, 14);
+  tctx.lineTo(14, 10);
+  tctx.stroke();
+  return ctx.createPattern(tile, 'repeat');
+}
+
+const dstDashedPattern = createDstDashedPattern();
+
+function isZoneInDst(feature, zoneOffset, currentDate) {
+  const props = feature?.properties || {};
+  if (typeof props.dst === 'boolean') return props.dst;
+  if (typeof props.uses_dst === 'boolean') return props.uses_dst;
+  if (typeof props.is_dst === 'boolean') return props.is_dst;
+  if (typeof props.dst === 'number') return props.dst !== 0 && props.dst !== zoneOffset;
+  if (typeof props.dst === 'string' && props.dst.trim() !== '' && props.dst !== '0' && !/^none$/i.test(props.dst)) {
+    return true;
+  }
+  return false;
+}
+
 // Helper to inject external JS libraries cleanly
 function loadScript(url) {
   return new Promise((resolve, reject) => {
@@ -1014,6 +1047,11 @@ function draw() {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
       }
       ctx.fill();
+      
+      if (isZoneInDst(feature, zoneOffset, currentDate) && dstDashedPattern) {
+        ctx.fillStyle = dstDashedPattern;
+        ctx.fill();
+      }
 
       // Clean time zone border
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
