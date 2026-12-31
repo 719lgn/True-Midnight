@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>True Midnight</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.png?v=10">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1><img class="brand-icon" src="favicon.png" alt=""> TRUE MIDNIGHT <span class="live-dot" title="Live 1x Clock">● LIVE</span></h1>
+      <p id="utc-clock">UTC: Loading...</p>
+    </div>
+
+    <div id="special-countdown">Calculating...</div>
+
+    <div class="header-tools">
+      <div class="tz-selector">
+        <button onclick="changeTZ(-1)" title="Previous Time Zone">&#9664;</button>
+        <div class="tz-info">
+          <div class="tz-name" id="tz-label">UTCZ</div>
+          <div class="tz-countdown" id="tz-timer">Next Day: 00:00:00</div>
+        </div>
+        <button onclick="changeTZ(1)" title="Next Time Zone">&#9654;</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="map-container">
+    <canvas id="worldCanvas"></canvas>
+    <div id="loading-banner">Loading open-source map & time zone borders...</div>
+
+    <div class="map-controls" aria-label="Map controls">
+      <button id="mode-toggle" class="icon-button" onclick="toggleMode()" aria-label="Follow Midnight" aria-pressed="true" title="Follow Midnight">
+        <svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+        <svg class="roam-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3m12-3-3-3m3 3-3 3"></path></svg>
+      </button>
+      <div class="zoom-controls" aria-label="Zoom controls">
+        <button class="icon-button" onclick="zoomBy(1.4)" aria-label="Zoom in" title="Zoom in">+</button>
+        <button class="icon-button" onclick="zoomBy(0.7)" aria-label="Zoom out" title="Zoom out">−</button>
+        <button class="icon-button" onclick="resetView()" aria-label="Reset map view" title="Reset map view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="event-greeting" role="status" aria-live="polite" hidden></div>
+
+    <div id="city-toast">
+      <strong>Next Midnight Crossing:</strong>
+      <div id="next-city-info">Calculating...</div>
+    </div>
+
+    <div id="legend">
+      <strong class="legend-title">Key:</strong>
+      <div class="legend-item"><span class="line-sample day"></span> Day</div>
+      <div class="legend-item"><span class="line-sample civil-twilight"></span> Civil Tw. (−6°)</div>
+      <div class="legend-item"><span class="line-sample nautical-twilight"></span> Naut. Tw. (−12°)</div>
+      <div class="legend-item"><span class="line-sample astronomical-twilight"></span> Astr. Tw. (−18°)</div>
+      <div class="legend-item"><span class="line-sample night"></span> Night</div>
+      <div class="legend-item"><span class="line-sample noon"></span> Noon Line</div>
+      <div class="legend-item"><span class="line-sample midnight"></span> Midnight Line</div>
+      <div class="legend-item"><span class="line-sample idl"></span> International Date Line</div>
+      <div class="legend-item"><span class="line-sample yesterday"></span> Yesterday (UTC - 1 Day)</div>
+      <div class="legend-item"><span class="line-sample today"></span> Today (Same Date as UTC)</div>
+      <div class="legend-item"><span class="line-sample tomorrow"></span> Tomorrow (UTC + 1 Day)</div>
+      <div class="legend-item"><span class="line-sample selected"></span> Selected Time Zone</div>
+    </div>
+  </div>
+
+  <!-- Local Application Packets -->
+  <script src="data.js"></script>
+  <script src="cities.js?v=6"></script>
+  <script src="astronomy.js?v=2"></script>
+  <script src="app.js?v=26"></script>
+</body>
+</html>
