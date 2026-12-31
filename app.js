@@ -326,13 +326,10 @@ function getFollowZoom() {
 
 function clampView() {
   zoomLevel = Math.max(1, Math.min(12, zoomLevel));
+  centerLon = ((centerLon + 540) % 360) - 180;
 
   const width = canvas.parentElement?.clientWidth || window.innerWidth;
   const height = canvas.parentElement?.clientHeight || window.innerHeight;
-  const visibleLongitudeSpan = 360 / zoomLevel;
-  const maxLon = Math.max(0, 180 - visibleLongitudeSpan / 2);
-  centerLon = Math.max(-maxLon, Math.min(maxLon, centerLon));
-
   const visibleLatitudeSpan = height * 360 / (width * zoomLevel);
   const maxLat = Math.max(35, Math.min(80, 90 - visibleLatitudeSpan / 2));
   centerLat = Math.max(-maxLat, Math.min(maxLat, centerLat));
