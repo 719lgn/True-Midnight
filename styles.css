@@ -269,6 +269,35 @@ canvas {
 #mode-toggle[aria-pressed="false"] .follow-icon {
   display: none;
 }
+.music-controls {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.music-controls .icon-button {
+  border: 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.music-controls .icon-button:last-child {
+  border-bottom: 0;
+}
+
+#music-toggle.is-playing {
+  background: rgba(2, 132, 199, 0.85);
+  color: #fff;
+}
+
+#mode-toggle[aria-pressed="true"] .roam-icon,
+#mode-toggle[aria-pressed="false"] .follow-icon {
+  display: none;
+}
 
 #event-greeting {
   position: absolute;

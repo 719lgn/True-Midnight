@@ -489,82 +489,111 @@ function toggleMode() {
   setMode(mode === 'follow' ? 'roam' : 'follow');
 }
 
-let lofiContext = null;
-let lofiGain = null;
-let lofiTimer = null;
+function toggleMode() {
+  setMode(mode === 'follow' ? 'roam' : 'follow');
+}
+
+const OPEN_LOFI_TRACKS = [
+  // Replace with the actual Open Lo-Fi MP3 paths inside your repo
+  'assets/lofi/track-1.mp3',
+  'assets/lofi/track-2.mp3'
+];
+
+let lofiAudio = null;
+let lofiTrackIndex = 0;
 let lofiPlaying = false;
-let lofiBeat = 0;
 
-function playLofiTone(frequency, startTime, duration, volume) {
-  if (!lofiContext || !lofiGain) return;
-  const oscillator = lofiContext.createOscillator();
-  const envelope = lofiContext.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.setValueAtTime(frequency, startTime);
-  envelope.gain.setValueAtTime(0.0001, startTime);
-  envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-  oscillator.connect(envelope);
-  envelope.connect(lofiGain);
-  oscillator.start(startTime);
-  oscillator.stop(startTime + duration + 0.05);
-}
-
-function scheduleLofiBeat() {
-  if (!lofiContext || !lofiPlaying) return;
-  const now = lofiContext.currentTime;
-  const chords = [
-    [110, 130.81, 164.81, 196],
-    [98, 123.47, 146.83, 196],
-    [87.31, 130.81, 174.61, 207.65],
-    [98, 146.83, 196, 233.08]
-  ];
-  const chord = chords[Math.floor(lofiBeat / 8) % chords.length];
-  const bass = chord[0] / 2;
-  playLofiTone(bass, now, 0.7, 0.09);
-  if (lofiBeat % 2 === 0) {
-    chord.slice(1).forEach((frequency, index) => {
-      playLofiTone(frequency, now + index * 0.015, 1.25, 0.018);
-    });
-  }
-  lofiBeat = (lofiBeat + 1) % 32;
-}
-
-async function toggleLofiMusic() {
+function updateMusicButton() {
   const button = document.getElementById('music-toggle');
-  if (!lofiContext) {
-    lofiContext = new (window.AudioContext || window.webkitAudioContext)();
-    lofiGain = lofiContext.createGain();
-    const filter = lofiContext.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1600;
-    lofiGain.gain.value = 0.5;
-    lofiGain.connect(filter);
-    filter.connect(lofiContext.destination);
-  }
-
-  if (lofiPlaying) {
-    lofiPlaying = false;
-    clearInterval(lofiTimer);
-    lofiTimer = null;
-    await lofiContext.suspend();
-  } else {
-    await lofiContext.resume();
-    lofiPlaying = true;
-    scheduleLofiBeat();
-    lofiTimer = setInterval(scheduleLofiBeat, 500);
-  }
-
+  if (!button) return;
   button.setAttribute('aria-pressed', String(lofiPlaying));
   button.setAttribute('aria-label', lofiPlaying ? 'Pause lo-fi music' : 'Play lo-fi music');
   button.title = lofiPlaying ? 'Pause lo-fi music' : 'Play lo-fi music';
   button.classList.toggle('is-playing', lofiPlaying);
 }
 
+function initLofiPlayer() {
+  if (lofiAudio || OPEN_LOFI_TRACKS.length === 0) return;
+
+  lofiAudio = new Audio();
+  lofiAudio.preload = 'none';
+  lofiAudio.volume = 0.5;
+  lofiAudio.src = OPEN_LOFI_TRACKS[lofiTrackIndex];
+
+  lofiAudio.addEventListener('play', () => {
+    lofiPlaying = true;
+    updateMusicButton();
+  });
+
+  lofiAudio.addEventListener('pause', () => {
+    if (!lofiAudio.ended) {
+      lofiPlaying = false;
+      updateMusicButton();
+    }
+  });
+
+  lofiAudio.addEventListener('ended', () => {
+    nextLofiTrack().catch(err => {
+      console.warn('Could not advance lo-fi track:', err);
+      lofiPlaying = false;
+      updateMusicButton();
+    });
+  });
+
+  lofiAudio.addEventListener('error', () => {
+    console.warn('Could not load lo-fi track:', OPEN_LOFI_TRACKS[lofiTrackIndex]);
+    lofiPlaying = false;
+    updateMusicButton();
+  });
+}
+
+async function toggleLofiMusic() {
+  initLofiPlayer();
+  if (!lofiAudio) return;
+
+  if (lofiPlaying) {
+    lofiAudio.pause();
+    lofiPlaying = false;
+    updateMusicButton();
+    return;
+  }
+
+  try {
+    await lofiAudio.play();
+    lofiPlaying = true;
+  } catch (err) {
+    console.warn('Could not start lo-fi music:', err);
+    lofiPlaying = false;
+  }
+
+  updateMusicButton();
+}
+
+async function nextLofiTrack() {
+  initLofiPlayer();
+  if (!lofiAudio || OPEN_LOFI_TRACKS.length === 0) return;
+
+  const shouldPlay = lofiPlaying || lofiAudio.ended;
+  lofiTrackIndex = (lofiTrackIndex + 1) % OPEN_LOFI_TRACKS.length;
+  lofiAudio.src = OPEN_LOFI_TRACKS[lofiTrackIndex];
+  lofiAudio.load();
+
+  if (shouldPlay) {
+    try {
+      await lofiAudio.play();
+      lofiPlaying = true;
+    } catch (err) {
+      console.warn('Could not play next lo-fi track:', err);
+      lofiPlaying = false;
+    }
+  }
+
+  updateMusicButton();
+}
+
 function changeTZ(dir) {
   selectedTZIndex = (selectedTZIndex + dir + TIME_ZONES.length) % TIME_ZONES.length;
 }
-
 // Compare calendar day of localTime vs UTC (-1 = Yesterday, 0 = Today, +1 = Tomorrow)
 function getDayDelta(utcDate, localDate) {
   const utcDayStart = Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate());

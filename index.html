@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>True Midnight</title>
   <link rel="icon" type="image/svg+xml" href="favicon.png?v=10">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -34,10 +34,17 @@
     <div id="loading-banner">Loading open-source map & time zone borders...</div>
 
     <div class="map-controls" aria-label="Map controls">
-      <button id="music-toggle" class="icon-button" type="button" onclick="toggleLofiMusic()" aria-label="Play lo-fi music" aria-pressed="false" title="Play lo-fi music">
+<button id="music-toggle" class="icon-button" type="button" onclick="toggleLofiMusic()" aria-label="Play lo-fi music" aria-pressed="false" title="Play lo-fi music">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1 3 3Zm10-2a3 3 0 1 1-3-3c1.7 0 3 1 3 3Z"></path></svg>
       </button>
-      <button id="mode-toggle" class="icon-button" onclick="toggleMode()" aria-label="Follow Midnight" aria-pressed="true" title="Follow Midnight">
+      <div class="music-controls" aria-label="Lo-fi music controls">
+        <button id="music-toggle" class="icon-button" type="button" onclick="toggleLofiMusic()" aria-label="Play lo-fi music" aria-pressed="false" title="Play lo-fi music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1 3 3Zm10-2a3 3 0 1 1-3-3c1.7 0 3 1 3 3Z"></path></svg>
+        </button>
+        <button id="music-next" class="icon-button" type="button" onclick="nextLofiTrack()" aria-label="Next lo-fi track" title="Next lo-fi track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4ZM19 5v14"></path></svg>
+        </button>
+      </div>      <button id="mode-toggle" class="icon-button" onclick="toggleMode()" aria-label="Follow Midnight" aria-pressed="true" title="Follow Midnight">
         <svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
         <svg class="roam-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3m12-3-3-3m3 3-3 3"></path></svg>
       </button>
@@ -83,6 +90,7 @@
   <script src="data.js"></script>
   <script src="cities.js?v=6"></script>
   <script src="astronomy.js?v=2"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
+  <link rel="stylesheet" href="styles.css?v=8">
 </body>
 </html>
