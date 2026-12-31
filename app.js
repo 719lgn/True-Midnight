@@ -609,7 +609,15 @@ function draw() {
   path(d3.geoGraticule10());
   ctx.stroke();
 
-  // 2. Real-World Time Zone Regions (3 Colors + Clean Borders + Selected Highlight)
+  // 2. Land Base
+  if (landGeoJSON) {
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.92)';
+    ctx.beginPath();
+    path(landGeoJSON);
+    ctx.fill();
+  }
+
+  // 3. Real-World Time Zone Regions (3 Colors + Clean Borders + Selected Highlight)
   const selectedOffset = TIME_ZONES[selectedTZIndex].offset;
   if (tzPolygons.length > 0) {
     const selectedFeatures = [];
@@ -630,11 +638,11 @@ function draw() {
       path(feature);
 
       if (dayDelta === -1) {
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.34)';
       } else if (dayDelta === 1) {
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.34)';
       } else {
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
       }
       ctx.fill();
 
@@ -649,7 +657,7 @@ function draw() {
     selectedFeatures.forEach(feature => {
       ctx.beginPath();
       path(feature);
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.30)';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.46)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)';
       ctx.lineWidth = 1.6;
@@ -658,14 +666,9 @@ function draw() {
     
     ctx.restore();
   }
-  
-  // 3. Open-Source Continents & Country Borders
-  if (landGeoJSON) {
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.78)';
-    ctx.beginPath();
-    path(landGeoJSON);
-    ctx.fill();
 
+  // 4. Country Borders
+  if (landGeoJSON) {
     ctx.strokeStyle = '#475569';
     ctx.lineWidth = 0.7;
     ctx.beginPath();
@@ -673,7 +676,7 @@ function draw() {
     ctx.stroke();
   }
 
-  // 4. Spherical Day/Night Terminator Wave
+  // 5. Spherical Day/Night Terminator Wave
   const nightGeo = Astronomy.getNightGeoJSON(sun);
   ctx.fillStyle = 'rgba(2, 6, 23, 0.30)';
   ctx.beginPath();
