@@ -315,6 +315,7 @@ let dragStartPos = { x: 0, y: 0 };
 const activePointers = new Map();
 let pinchStartDistance = 0;
 let pinchStartZoom = 1;
+let pinchLastCenter = { x: 0, y: 0 };
 let wasPinching = false;
 
 function getFollowZoom() {
@@ -341,6 +342,15 @@ function pointerDistance() {
   return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
 }
 
+function pointerCenter() {
+  const points = [...activePointers.values()];
+  if (points.length < 2) return { x: 0, y: 0 };
+  return {
+    x: (points[0].x + points[1].x) / 2,
+    y: (points[0].y + points[1].y) / 2
+  };
+}
+
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -352,6 +362,7 @@ canvas.addEventListener('pointerdown', e => {
     wasPinching = true;
     pinchStartDistance = pointerDistance();
     pinchStartZoom = zoomLevel;
+    pinchLastCenter = pointerCenter();
   }
 });
 
@@ -363,8 +374,18 @@ canvas.addEventListener('pointermove', e => {
     const distance = pointerDistance();
     if (pinchStartDistance > 0) {
       zoomLevel = pinchStartZoom * distance / pinchStartDistance;
-      clampView();
     }
+
+    const center = pointerCenter();
+    const dx = center.x - pinchLastCenter.x;
+    const dy = center.y - pinchLastCenter.y;
+    pinchLastCenter = center;
+
+    const w = canvas.parentElement.clientWidth;
+    const degPerPx = 360 / (w * zoomLevel);
+    if (mode === 'roam') centerLon -= dx * degPerPx;
+    centerLat += dy * degPerPx;
+    clampView();
     return;
   }
 
