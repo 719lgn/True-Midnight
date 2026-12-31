@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>True Midnight</title>
   <link rel="icon" type="image/svg+xml" href="favicon.png?v=10">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -54,8 +54,12 @@
       <div id="next-city-info">Calculating...</div>
     </div>
 
-    <div id="legend">
-      <strong class="legend-title">Key:</strong>
+    <div id="legend" class="is-collapsed">
+      <div class="legend-header">
+        <strong class="legend-title">Key:</strong>
+        <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-items" title="Expand key" aria-label="Expand key">+</button>
+      </div>
+      <div id="legend-items">
       <div class="legend-item"><span class="line-sample day"></span> Day</div>
       <div class="legend-item"><span class="line-sample civil-twilight"></span> Civil Tw. (−6°)</div>
       <div class="legend-item"><span class="line-sample nautical-twilight"></span> Naut. Tw. (−12°)</div>
@@ -68,6 +72,7 @@
       <div class="legend-item"><span class="line-sample today"></span> Today (Same Date as UTC)</div>
       <div class="legend-item"><span class="line-sample tomorrow"></span> Tomorrow (UTC + 1 Day)</div>
       <div class="legend-item"><span class="line-sample selected"></span> Selected Time Zone</div>
+      </div>
     </div>
   </div>
 
@@ -75,6 +80,6 @@
   <script src="data.js"></script>
   <script src="cities.js?v=6"></script>
   <script src="astronomy.js?v=2"></script>
-  <script src="app.js?v=26"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

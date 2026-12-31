@@ -4,7 +4,7 @@ const ctx = canvas.getContext('2d');
 // Camera & App State
 let mode = 'follow'; // Starts locked onto the moving Midnight meridian
 let selectedTZIndex = 14; // Default UTC
-let zoomLevel = 1;
+let zoomLevel = window.innerWidth <= 760 ? 2.4 : window.innerWidth <= 1200 ? 1.8 : 1.5;
 let centerLon = 0;
 let centerLat = 15;
 let isDragging = false;
@@ -309,19 +309,68 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Pan & Mouse Wheel Zoom Controls
+// Pan, Pinch, and Wheel Controls
 let currentProjection = null;
 let dragStartPos = { x: 0, y: 0 };
+const activePointers = new Map();
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+let wasPinching = false;
 
-canvas.addEventListener('mousedown', e => {
+function getFollowZoom() {
+  const width = canvas.parentElement?.clientWidth || window.innerWidth;
+  if (width <= 760) return 2.4;
+  if (width <= 1200) return 1.8;
+  return 1.5;
+}
+
+function clampView() {
+  zoomLevel = Math.max(1, Math.min(12, zoomLevel));
+
+  const width = canvas.parentElement?.clientWidth || window.innerWidth;
+  const height = canvas.parentElement?.clientHeight || window.innerHeight;
+  const visibleLongitudeSpan = 360 / zoomLevel;
+  const maxLon = Math.max(0, 180 - visibleLongitudeSpan / 2);
+  centerLon = Math.max(-maxLon, Math.min(maxLon, centerLon));
+
+  const visibleLatitudeSpan = height * 360 / (width * zoomLevel);
+  const maxLat = Math.max(35, Math.min(80, 90 - visibleLatitudeSpan / 2));
+  centerLat = Math.max(-maxLat, Math.min(maxLat, centerLat));
+}
+
+function pointerDistance() {
+  const points = [...activePointers.values()];
+  if (points.length < 2) return 0;
+  return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   isDragging = true;
   dragLast = { x: e.clientX, y: e.clientY };
   dragStartPos = { x: e.clientX, y: e.clientY };
+
+  if (activePointers.size === 2) {
+    wasPinching = true;
+    pinchStartDistance = pointerDistance();
+    pinchStartZoom = zoomLevel;
+  }
 });
 
+canvas.addEventListener('pointermove', e => {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-window.addEventListener('mousemove', e => {
-  if (!isDragging) return;
+  if (activePointers.size >= 2) {
+    const distance = pointerDistance();
+    if (pinchStartDistance > 0) {
+      zoomLevel = pinchStartZoom * distance / pinchStartDistance;
+      clampView();
+    }
+    return;
+  }
+
   const dx = e.clientX - dragLast.x;
   const dy = e.clientY - dragLast.y;
   dragLast = { x: e.clientX, y: e.clientY };
@@ -330,39 +379,47 @@ window.addEventListener('mousemove', e => {
   const degPerPx = 360 / (w * zoomLevel);
 
   if (mode === 'roam') {
-    centerLon = ((centerLon - dx * degPerPx + 540) % 360) - 180;
+    centerLon -= dx * degPerPx;
   }
-  centerLat = Math.max(-80, Math.min(80, centerLat + dy * degPerPx));
+  centerLat += dy * degPerPx;
+  clampView();
 });
 
-window.addEventListener('mouseup', e => {
-  if (!isDragging) return;
-  isDragging = false;
+function finishPointer(e) {
+  if (!activePointers.has(e.pointerId)) return;
 
-  const dist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
-  if (dist < 5 && e.target === canvas && currentProjection && tzPolygons.length > 0) {
-    const rect = canvas.getBoundingClientRect();
-    const clickXY = new Array(e.clientX - rect.left, e.clientY - rect.top);
-    const rawCoords = currentProjection.invert(clickXY);
+  if (activePointers.size === 1) {
+    const dist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
+    if (!wasPinching && dist < 5 && currentProjection && tzPolygons.length > 0) {
+      const rect = canvas.getBoundingClientRect();
+      const clickXY = [e.clientX - rect.left, e.clientY - rect.top];
+      const rawCoords = currentProjection.invert(clickXY);
 
-    if (rawCoords && !isNaN(rawCoords[0]) && !isNaN(rawCoords[1])) {
-      // Normalize longitude strictly into [-180, 180] so clicks work after any pan/wrap
-      const normLon = ((rawCoords[0] + 540) % 360) - 180;
-      const normLat = rawCoords[1];
-      const testPt = new Array(normLon, normLat);
-
-      const hitFeature = tzPolygons.find(f => d3.geoContains(f, testPt));
-      if (hitFeature && typeof hitFeature.properties.zone === 'number') {
-        const polygonOffset = hitFeature.properties.zone;
-        const clickedOffset = POLYGON_UTC_OFFSET_OVERRIDES[polygonOffset] ?? polygonOffset;
-        const foundIdx = TIME_ZONES.findIndex(tz => Math.abs(tz.offset - clickedOffset) < 0.05);
-        if (foundIdx !== -1) {
-          selectedTZIndex = foundIdx;
+      if (rawCoords && !isNaN(rawCoords[0]) && !isNaN(rawCoords[1])) {
+        const normLon = ((rawCoords[0] + 540) % 360) - 180;
+        const hitFeature = tzPolygons.find(f => d3.geoContains(f, [normLon, rawCoords[1]]));
+        if (hitFeature && typeof hitFeature.properties.zone === 'number') {
+          const polygonOffset = hitFeature.properties.zone;
+          const clickedOffset = POLYGON_UTC_OFFSET_OVERRIDES[polygonOffset] ?? polygonOffset;
+          const foundIdx = TIME_ZONES.findIndex(tz => Math.abs(tz.offset - clickedOffset) < 0.05);
+          if (foundIdx !== -1) selectedTZIndex = foundIdx;
         }
       }
     }
   }
-});
+
+  activePointers.delete(e.pointerId);
+  if (activePointers.size === 0) {
+    isDragging = false;
+    wasPinching = false;
+  } else {
+    const remaining = [...activePointers.values()][0];
+    dragLast = { x: remaining.x, y: remaining.y };
+  }
+}
+
+canvas.addEventListener('pointerup', finishPointer);
+canvas.addEventListener('pointercancel', finishPointer);
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -371,9 +428,21 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 function zoomBy(factor) {
-  zoomLevel = Math.max(1, Math.min(12, zoomLevel * factor));
+  zoomLevel *= factor;
   if (zoomLevel === 1) centerLat = 15;
+  clampView();
 }
+
+const legend = document.getElementById('legend');
+const legendToggle = document.getElementById('legend-toggle');
+
+legendToggle?.addEventListener('click', () => {
+  const isCollapsed = legend.classList.toggle('is-collapsed');
+  legendToggle.setAttribute('aria-expanded', String(!isCollapsed));
+  legendToggle.textContent = isCollapsed ? '+' : '−';
+  legendToggle.title = isCollapsed ? 'Expand key' : 'Collapse key';
+  legendToggle.setAttribute('aria-label', legendToggle.title);
+});
 
 function resetView() {
   zoomLevel = 1;
@@ -384,6 +453,13 @@ function resetView() {
 
 function setMode(newMode) {
   mode = newMode;
+  if (mode === 'follow') {
+    zoomLevel = Math.max(zoomLevel, getFollowZoom());
+  } else if (zoomLevel < 1.25) {
+    zoomLevel = 1;
+  }
+  clampView();
+
   const modeToggle = document.getElementById('mode-toggle');
   const followsMidnight = mode === 'follow';
   modeToggle.setAttribute('aria-pressed', String(followsMidnight));
@@ -584,6 +660,7 @@ function draw() {
   if (mode === 'follow') {
     centerLon = sun.midnightLon;
   }
+  clampView();
 
   document.getElementById('utc-clock').innerText = `UTC: ${currentDate.toUTCString()}`;
   updateSeasonalEvent(currentDate);
@@ -837,6 +914,7 @@ function draw() {
   let closestCity = null;
   let minHoursToMidnight = 25;
   const cityLabelCandidates = [];
+  const regularCityScale = w <= 760 ? 0.65 : w <= 1200 ? 0.82 : 1;
   CITIES.forEach(city => {
     const xy = projection([city.lon, city.lat]);
     const degWest = (sun.midnightLon - city.lon + 360) % 360;
@@ -850,9 +928,10 @@ function draw() {
     if (!xy) return;
 
     const isCrossing = degWest <= 1.5 || degWest >= 358.5;
+    const populationCityScale = city.kind === 'population coverage' ? 0.5 : 1;
     ctx.fillStyle = isCrossing ? '#38bdf8' : '#cbd5e1';
     ctx.beginPath();
-    ctx.arc(xy[0], xy[1], isCrossing ? 5 : 2.8, 0, Math.PI * 2);
+    ctx.arc(xy[0], xy[1], isCrossing ? 5 : 2.8 * regularCityScale * populationCityScale, 0, Math.PI * 2);
     ctx.fill();
 
     const isVisible = xy[0] >= 0 && xy[0] <= w && xy[1] >= 0 && xy[1] <= h;
@@ -873,9 +952,9 @@ function draw() {
 
   const visibleCityLabels = [];
   cityLabelCandidates.forEach(({ city, xy, isCrossing }) => {
-    const fontSize = isCrossing ? 12 : 10;
+    const fontSize = isCrossing ? 12 : 10 * regularCityScale;
     const label = isCrossing ? `★ ${city.name} (MIDNIGHT!)` : city.name;
-    ctx.font = isCrossing ? 'bold 12px sans-serif' : '10px sans-serif';
+    ctx.font = isCrossing ? 'bold 12px sans-serif' : `${fontSize}px sans-serif`;
     const width = ctx.measureText(label).width;
     const bounds = {
       left: xy[0] + 3,
